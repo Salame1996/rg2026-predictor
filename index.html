@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roland-Garros 2026 — My Predictions</title>
+<style>
+  :root{
+    --clay:#c75b39;
+    --clay-dark:#a8472b;
+    --court:#2f6b3a;
+    --bg:#f4efe6;
+    --ink:#1c1c1c;
+    --line:#d8cdb8;
+    --pick:#c75b39;
+    --champ:#caa53d;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  header{
+    background:var(--clay);
+    color:#fff;
+    padding:18px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    position:sticky;
+    top:0;
+    z-index:10;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);
+  }
+  header h1{font-size:20px;margin:0;letter-spacing:.5px;font-weight:800;text-transform:uppercase;}
+  header .sub{font-size:12px;opacity:.85;font-weight:400;text-transform:none;letter-spacing:0;}
+  .controls{display:flex;gap:10px;align-items:center;}
+  .champ-banner{
+    font-size:13px;font-weight:700;background:rgba(255,255,255,.15);
+    padding:6px 12px;border-radius:20px;
+  }
+  .champ-banner b{color:var(--champ);}
+  button{
+    cursor:pointer;border:none;border-radius:6px;padding:8px 14px;
+    font-weight:700;font-size:13px;background:#fff;color:var(--clay);
+  }
+  button:hover{background:#ffe9df;}
+  .scroller{overflow-x:auto;padding:24px 16px 60px;}
+  .bracket{display:flex;gap:28px;min-width:max-content;align-items:stretch;}
+  .round{display:flex;flex-direction:column;justify-content:space-around;min-width:200px;}
+  .round-title{
+    text-align:center;font-size:11px;font-weight:800;text-transform:uppercase;
+    letter-spacing:1px;color:var(--clay-dark);margin-bottom:10px;
+    position:sticky;
+  }
+  .match{
+    background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;
+    margin:8px 0;box-shadow:0 1px 3px rgba(0,0,0,.06);flex-shrink:0;
+  }
+  .slot{
+    display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer;
+    border-bottom:1px solid var(--line);font-size:13px;line-height:1.2;
+    transition:background .12s;user-select:none;min-height:38px;
+  }
+  .slot:last-child{border-bottom:none;}
+  .slot:hover{background:#f6efe6;}
+  .slot.tbd{color:#b3a98f;cursor:default;font-style:italic;}
+  .slot.tbd:hover{background:#fff;}
+  .slot.picked{background:var(--pick);color:#fff;font-weight:700;}
+  .slot.picked:hover{background:var(--clay-dark);}
+  .slot.eliminated{color:#b0a78f;text-decoration:line-through;}
+  .seed{
+    font-size:10px;font-weight:800;background:var(--court);color:#fff;
+    border-radius:4px;padding:1px 5px;min-width:22px;text-align:center;flex-shrink:0;
+  }
+  .slot.picked .seed{background:rgba(255,255,255,.25);}
+  .name{flex:1;}
+  .champ-col{justify-content:center;min-width:220px;}
+  .trophy{
+    background:linear-gradient(135deg,#e7c454,#b8902b);color:#3a2c00;
+    border:2px solid #8a6c1f;border-radius:12px;padding:22px 18px;text-align:center;
+    box-shadow:0 4px 16px rgba(0,0,0,.2);
+  }
+  .trophy .label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;opacity:.7;}
+  .trophy .who{font-size:20px;font-weight:800;margin-top:6px;}
+  .trophy .who.empty{font-size:14px;font-weight:500;opacity:.6;font-style:italic;}
+  .trophy .cup{font-size:34px;margin-bottom:4px;}
+  footer{padding:14px 24px;font-size:11px;color:#8c8369;text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🎾 Roland-Garros 2026 — My Bracket</h1>
+    <div class="sub">Men's Singles · Round 2 actual results pre-filled — predict from Round 3 onward · click a player to advance them</div>
+  </div>
+  <div class="controls">
+    <div class="champ-banner" id="champBanner">Champion: <b id="champName">—</b></div>
+    <button id="resetBtn">Reset to R2 results</button>
+  </div>
+</header>
+
+<div class="scroller">
+  <div class="bracket" id="bracket"></div>
+</div>
+
+<footer>Picks save automatically in this browser. Round 2 draw as seeded · build your own path to the title.</footer>
+
+<script>
+// Round 2 draw (64 players, 32 matches) in bracket order. s = seed.
+const ROUND2 = [
+  [{n:"J. Sinner",s:1},{n:"JM. Cerundolo"}],
+  [{n:"V. Kopriva"},{n:"M. Landaluce"}],
+  [{n:"M. Berrettini"},{n:"A. Rinderknech",s:22}],
+  [{n:"F. Comesana"},{n:"L. Darderi",s:14}],
+  [{n:"J. Faria"},{n:"JL. Struff"}],
+  [{n:"H. Hurkacz"},{n:"F. Tiafoe",s:19}],
+  [{n:"M. Arnaldi"},{n:"S. Tsitsipas"}],
+  [{n:"R. Collignon"},{n:"B. Shelton",s:5}],
+  [{n:"F. Auger-Aliassime",s:4},{n:"RA. Burruchaga"}],
+  [{n:"L. Van Assche"},{n:"B. Nakashima",s:31}],
+  [{n:"M. Kouame"},{n:"AD. Vallejo"}],
+  [{n:"A. Tabilo"},{n:"V. Vacherot",s:16}],
+  [{n:"F. Cobolli",s:10},{n:"Y. Wu"}],
+  [{n:"L. Tien",s:18},{n:"F. Diaz Acosta"}],
+  [{n:"F. Cerundolo",s:25},{n:"H. Gaston"}],
+  [{n:"Z. Svajda"},{n:"A. Walton"}],
+  [{n:"A. De Minaur",s:8},{n:"A. Blockx"}],
+  [{n:"J. Mensik",s:26},{n:"M. Navone"}],
+  [{n:"N. Borges"},{n:"M. Kecmanovic"}],
+  [{n:"A. Rublev",s:11},{n:"C. Ugo Carabelli"}],
+  [{n:"C. Ruud",s:15},{n:"H. Medjedovic"}],
+  [{n:"T. Paul",s:24},{n:"L. Sonego"}],
+  [{n:"J. Fonseca",s:28},{n:"D. Prizmic"}],
+  [{n:"N. Djokovic",s:3},{n:"V. Royer"}],
+  [{n:"A. Michelsen"},{n:"N. Basavareddy"}],
+  [{n:"R. Jodar",s:27},{n:"J. Duckworth"}],
+  [{n:"TA. Tirante"},{n:"A. Davidovich Fokina",s:21}],
+  [{n:"P. Carreno Busta"},{n:"T. Kokkinakis"}],
+  [{n:"K. Khachanov",s:13},{n:"M. Trungelliti"}],
+  [{n:"J. De Jong"},{n:"F. Cina"}],
+  [{n:"Q. Halys"},{n:"U. Humbert",s:32}],
+  [{n:"A. Zverev",s:2},{n:"T. Machac"}]
+];
+
+const ROUND_NAMES = ["Round 2 (actual)","Round 3","Round of 16","Quarterfinals","Semifinals","Final"];
+const STORAGE_KEY = "rg2026_picks_v2";
+
+// Actual completed Round 2 winners (one per match, in draw order).
+// Editable in the bracket if any are wrong — just click the other player.
+const R2_RESULTS = [
+  "JM. Cerundolo",      // def. Sinner (1)  — upset
+  "M. Landaluce",       // def. Kopriva (2 sets down comeback)
+  "M. Berrettini",      // def. Rinderknech (22)
+  "F. Comesana",        // def. Darderi (14)
+  "J. Faria",           // def. Struff
+  "H. Hurkacz",         // def. Tiafoe (19)
+  "M. Arnaldi",         // def. Tsitsipas
+  "R. Collignon",       // def. Shelton (5) — upset
+  "F. Auger-Aliassime", // (4)
+  "L. Van Assche",      // def. Nakashima (31)
+  "M. Kouame",
+  "A. Tabilo",          // def. Vacherot (16)
+  "F. Cobolli",         // (10)
+  "L. Tien",            // (18)
+  "F. Cerundolo",       // (25)
+  "Z. Svajda",
+  "A. De Minaur",       // (8)
+  "J. Mensik",          // (26)
+  "N. Borges",
+  "A. Rublev",          // (11)
+  "C. Ruud",            // (15)
+  "T. Paul",            // (24)
+  "J. Fonseca",         // (28)
+  "N. Djokovic",        // (3) def. Royer
+  "A. Michelsen",
+  "R. Jodar",           // (27)
+  "TA. Tirante",        // def. Davidovich Fokina (21)
+  "P. Carreno Busta",   // def. Kokkinakis
+  "K. Khachanov",       // (13)
+  "J. De Jong",
+  "Q. Halys",           // def. Humbert (32)
+  "A. Zverev"           // (2)
+];
+
+function seedR2(){
+  const p = {};
+  R2_RESULTS.forEach((name,i)=>{ p["r0m"+i] = name; });
+  return p;
+}
+
+let picks = {};
+try {
+  const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  picks = stored || seedR2();
+} catch(e){ picks = seedR2(); }
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(picks)); }
+
+function winnerOf(match){
+  const pick = picks[match.id];
+  if(!pick) return null;
+  return match.players.find(p => p && p.n === pick) || null;
+}
+
+function computeRounds(){
+  const rounds = [];
+  rounds[0] = ROUND2.map((pair,i)=>({id:"r0m"+i, players:[pair[0],pair[1]]}));
+  let r = 0;
+  while(rounds[r].length > 1){
+    const cur = rounds[r];
+    const next = [];
+    for(let i=0;i<cur.length;i+=2){
+      next.push({ id:"r"+(r+1)+"m"+(i/2), players:[winnerOf(cur[i]), winnerOf(cur[i+1])] });
+    }
+    rounds[r+1] = next;
+    r++;
+  }
+  return rounds;
+}
+
+function slotEl(match, player){
+  const el = document.createElement("div");
+  el.className = "slot";
+  if(!player){
+    el.classList.add("tbd");
+    el.innerHTML = '<span class="name">—</span>';
+    return el;
+  }
+  const picked = picks[match.id] === player.n;
+  const hasPick = !!picks[match.id];
+  if(picked) el.classList.add("picked");
+  else if(hasPick) el.classList.add("eliminated");
+
+  let html = "";
+  if(player.s) html += '<span class="seed">'+player.s+'</span>';
+  else html += '<span class="seed" style="background:#cfc6ad;color:#fff;">·</span>';
+  html += '<span class="name">'+player.n+'</span>';
+  el.innerHTML = html;
+
+  el.addEventListener("click", ()=>{
+    if(picks[match.id] === player.n) delete picks[match.id]; // unpick
+    else picks[match.id] = player.n;
+    save();
+    render();
+  });
+  return el;
+}
+
+function render(){
+  const rounds = computeRounds();
+  const bracket = document.getElementById("bracket");
+  bracket.innerHTML = "";
+
+  rounds.forEach((matches, r)=>{
+    const col = document.createElement("div");
+    col.className = "round";
+    const title = document.createElement("div");
+    title.className = "round-title";
+    title.textContent = ROUND_NAMES[r] || "Round "+(r+2);
+    col.appendChild(title);
+    matches.forEach(m=>{
+      const box = document.createElement("div");
+      box.className = "match";
+      box.appendChild(slotEl(m, m.players[0]));
+      box.appendChild(slotEl(m, m.players[1]));
+      col.appendChild(box);
+    });
+    bracket.appendChild(col);
+  });
+
+  // Champion column
+  const champCol = document.createElement("div");
+  champCol.className = "round champ-col";
+  const finalMatch = rounds[rounds.length-1][0];
+  const champ = winnerOf(finalMatch);
+  champCol.innerHTML =
+    '<div class="trophy"><div class="cup">🏆</div>'+
+    '<div class="label">Your Champion</div>'+
+    (champ
+      ? '<div class="who">'+champ.n+'</div>'
+      : '<div class="who empty">Pick your way to the final</div>')+
+    '</div>';
+  bracket.appendChild(champCol);
+
+  document.getElementById("champName").textContent = champ ? champ.n : "—";
+}
+
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(confirm("Clear your predictions and reset to the actual Round 2 results?")){
+    picks = seedR2(); save(); render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
